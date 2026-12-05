@@ -1,7 +1,44 @@
 version: '3'
 
+dir: '{{.ROOT_DIR}}'
+
 tasks:
   default:
-    desc: preset の default タスクを確認
+    desc: プリセット内の全ツールを導入（makers・dasel・micro・herdr）
     cmds:
-      - echo "slnk-preset default task executed"
+      - task: install:makers
+      - task: install:dasel
+      - task: install:micro
+      - task: install:herdr
+
+  install:makers:
+    desc: makers (cargo-make) を導入
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_makers.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}
+        platforms: [windows]
+      - cmd: bash scripts/setup_makers.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
+        platforms: [linux, darwin]
+
+  install:dasel:
+    desc: dasel を mise 経由で導入
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_dasel.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}
+        platforms: [windows]
+      - cmd: bash scripts/setup_dasel.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
+        platforms: [linux, darwin]
+
+  install:micro:
+    desc: micro を mise 経由で導入
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_micro.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}
+        platforms: [windows]
+      - cmd: bash scripts/setup_micro.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
+        platforms: [linux, darwin]
+
+  install:herdr:
+    desc: herdr を mise 経由で導入
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_herdr.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}
+        platforms: [windows]
+      - cmd: bash scripts/setup_herdr.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
+        platforms: [linux, darwin]
