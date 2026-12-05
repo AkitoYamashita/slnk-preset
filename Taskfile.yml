@@ -1,0 +1,7 @@
+version: '3'
+
+tasks:
+  default:
+    desc: preset の default タスクを確認
+    cmds:
+      - echo "slnk-preset default task executed"
