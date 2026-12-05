@@ -24,7 +24,7 @@ slnk preset
 slnk preset --task install:micro
 ```
 
-展開済みの `preset/` 内で `task --list` を実行すると利用可能なタスク一覧を確認できます。  
+展開済みの `.preset/` 内で `task --list` を実行すると利用可能なタスク一覧を確認できます。  
 配置先を変更したい場合は `task INSTALL_DIR=/path/to/bin` のように指定してください。
 
 ## カスタマイズ
