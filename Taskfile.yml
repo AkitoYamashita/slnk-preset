@@ -4,12 +4,13 @@ dir: '{{.ROOT_DIR}}'
 
 tasks:
   default:
-    desc: プリセット内の全ツールを導入（makers・dasel・micro・herdr・python・tailscale）
+    desc: プリセット内の全ツールを導入（makers・dasel・micro・herdr・herdr-core・python・tailscale）
     cmds:
       - task: install:makers
       - task: install:dasel
       - task: install:micro
       - task: install:herdr
+      - task: install:herdr-core
       - task: install:python
       - task: install:tailscale
 
@@ -43,6 +44,14 @@ tasks:
       - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_herdr.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}
         platforms: [windows]
       - cmd: bash scripts/setup_herdr.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
+        platforms: [linux, darwin]
+
+  install:herdr-core:
+    desc: herdr-core (hc) を公式インストーラーで導入
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_herdr_core.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}
+        platforms: [windows]
+      - cmd: bash scripts/setup_herdr_core.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
         platforms: [linux, darwin]
 
   install:python:
