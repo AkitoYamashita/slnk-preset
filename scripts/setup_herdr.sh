@@ -10,6 +10,12 @@ fi
 mise_bin=${2:-"$install_dir/mise"}
 if [[ $# -lt 2 && ! -x "$mise_bin" ]]; then mise_bin=$(command -v mise || true); fi
 if [[ ! -f "$mise_bin" || ! -x "$mise_bin" ]]; then
+    case "$(uname -s)/$(uname -m)" in
+        Linux/armv6l)
+            printf '[SKIP] herdr skipped (mise is not supported on %s/%s)\n' "$(uname -s)" "$(uname -m)"
+            exit 0
+            ;;
+    esac
     printf 'mise executable not found: %s\n' "$mise_bin" >&2
     exit 1
 fi
