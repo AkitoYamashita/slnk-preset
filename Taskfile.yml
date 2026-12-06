@@ -4,18 +4,13 @@ dir: '{{.ROOT_DIR}}'
 
 tasks:
   default:
-    desc: 基本プリセットを一括導入（curl・wget・tree・makers・dasel・micro・herdr・herdr-core・python・tailscale）
+    desc: 全ツールを選んで導入（標準はチェック済み、追加は未チェック）
+    interactive: true
     cmds:
-      - task: install:curl
-      - task: install:wget
-      - task: install:tree
-      - task: install:makers
-      - task: install:dasel
-      - task: install:micro
-      - task: install:herdr
-      - task: install:herdr-core
-      - task: install:python
-      - task: install:tailscale
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_default.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}
+        platforms: [windows]
+      - cmd: bash scripts/setup_default.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
+        platforms: [linux, darwin]
 
   extra:
     desc: 追加ツールをチェックボックスで選んで導入（awscli・gcloud・docker・rustdesk）
@@ -136,4 +131,67 @@ tasks:
       - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_rustdesk.ps1
         platforms: [windows]
       - cmd: bash scripts/setup_rustdesk.sh
+        platforms: [linux, darwin]
+  install:git:
+    desc: git を導入（Ubuntu中心、Windowsの自動導入は未対応）
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_git.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_git.sh
+        platforms: [linux, darwin]
+
+  install:vim:
+    desc: vim を導入（Ubuntu中心、Windowsの自動導入は未対応）
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_vim.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_vim.sh
+        platforms: [linux, darwin]
+
+  install:tmux:
+    desc: tmux を導入（Ubuntu中心、Windowsの自動導入は未対応）
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_tmux.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_tmux.sh
+        platforms: [linux, darwin]
+
+  install:htop:
+    desc: htop を導入（Ubuntu中心、Windowsの自動導入は未対応）
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_htop.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_htop.sh
+        platforms: [linux, darwin]
+
+  install:rsync:
+    desc: rsync を導入（Ubuntu中心、Windowsの自動導入は未対応）
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_rsync.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_rsync.sh
+        platforms: [linux, darwin]
+
+  install:make:
+    desc: make を導入（Ubuntu中心、Windowsの自動導入は未対応）
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_make.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_make.sh
+        platforms: [linux, darwin]
+
+  install:rustup:
+    desc: rustup を導入（Ubuntu中心、Windowsの自動導入は未対応）
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_rustup.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_rustup.sh
+        platforms: [linux, darwin]
+
+  install:cargo-make:
+    desc: cargo-make を導入（Ubuntu中心、Windowsの自動導入は未対応）
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_cargo_make.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_cargo_make.sh
         platforms: [linux, darwin]

@@ -3,7 +3,8 @@
 # チェックボックス形式で追加ツールを選択して導入する。
 set -euo pipefail
 
-install_dir=${1:-"$HOME/bin"}
+install_dir=${1:-}
+mode=${2:-extra}
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
 if [[ ! -t 0 || ! -t 1 ]]; then
@@ -19,8 +20,19 @@ descs=(
     "RustDesk (Windows / macOS)"
 )
 selected=(0 0 0 0)
+case "$mode" in
+    default)
+        items=(curl wget git vim tmux htop rsync tree make rustup cargo-make makers dasel micro herdr herdr-core python tailscale "${items[@]}")
+        descs=("HTTP client" "Downloader" "Version control" "Editor" "Terminal multiplexer" "Process viewer" "File synchronization" "Directory tree" "Makefile runner" "Rust toolchain" "cargo make + makers" "Standalone makers" "Data converter" "Editor" "herdr" "herdr-core" "Python / python3" "Tailscale" "${descs[@]}")
+        selected=(1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0)
+        ;;
+    extra) ;;
+    *) echo "Unknown menu mode: $mode" >&2; exit 2 ;;
+esac
 cursor=0
 count=${#items[@]}
+page_size=8
+rows=$(( count < page_size ? count : page_size ))
 
 cleanup() {
     printf '\033[?25h'
@@ -28,21 +40,24 @@ cleanup() {
 trap cleanup EXIT
 
 printf '\033[?25l'
-echo 'Select extra tools to install (Up/Down: move, Space: toggle, a: all, Enter: run, q: cancel):'
+echo 'Select tools: Up/Down or j/k: move; Space: toggle; a: all; Enter: run; q: cancel'
 
 render() {
-    local i mark pointer
-    for ((i=0; i<count; i++)); do
+    local i mark pointer row start=$(( cursor / page_size * page_size ))
+    for ((row=0; row<rows; row++)); do
+        i=$((start + row))
+        if ((i >= count)); then printf '\033[2K\n'; continue; fi
         if [[ ${selected[$i]} -eq 1 ]]; then mark='x'; else mark=' '; fi
         if [[ $i -eq $cursor ]]; then pointer='>'; else pointer=' '; fi
         printf '\033[2K  %s [%s] %-10s - %s\n' "$pointer" "$mark" "${items[$i]}" "${descs[$i]}"
     done
+    printf '\033[2K  Page %d/%d\n' "$((cursor / page_size + 1))" "$(((count + page_size - 1) / page_size))"
 }
 
 render
 
 while true; do
-    IFS= read -rsn1 key || break
+    if ! IFS= read -rsn1 key; then echo 'Cancelled (input closed).'; exit 0; fi
     if [[ "$key" == $'\x1b' ]]; then
         IFS= read -rsn1 -t 0.05 k1 || k1=''
         if [[ "$k1" == '[' ]]; then
@@ -74,7 +89,7 @@ while true; do
         echo 'Cancelled.'
         exit 0
     fi
-    printf '\033[%dA' "$count"
+    printf '\033[%dA' "$((rows + 1))"
     render
 done
 
@@ -92,14 +107,18 @@ if [[ ${#chosen[@]} -eq 0 ]]; then
     exit 0
 fi
 
+# Make a freshly installed Rust toolchain visible to later installers.
+export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
 for tool in "${chosen[@]}"; do
     printf '\n=== Installing %s ===\n' "$tool"
     case "$tool" in
-        awscli|gcloud)
-            bash "$script_dir/setup_${tool}.sh" "$install_dir"
+        makers|dasel|micro|herdr|herdr-core|python|awscli|gcloud)
+            args=()
+            if [[ -n "$install_dir" ]]; then args+=("$install_dir"); fi
+            bash "$script_dir/setup_${tool//-/_}.sh" "${args[@]}"
             ;;
-        docker|rustdesk)
-            bash "$script_dir/setup_${tool}.sh"
+        *)
+            bash "$script_dir/setup_${tool//-/_}.sh"
             ;;
     esac
 done
