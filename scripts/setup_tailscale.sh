@@ -78,8 +78,11 @@ if printf '%s' "$status_json" | grep -Eq '"BackendState"[[:space:]]*:[[:space:]]
 fi
 
 up_cmd=("$ts_bin" up)
-if [[ "$os_name" == Linux && "$(id -u)" -ne 0 ]] && command -v sudo >/dev/null 2>&1; then
-    up_cmd=(sudo "${up_cmd[@]}")
+if [[ "$os_name" == Linux ]]; then
+    up_cmd+=(--ssh)
+    if [[ "$(id -u)" -ne 0 ]] && command -v sudo >/dev/null 2>&1; then
+        up_cmd=(sudo "${up_cmd[@]}")
+    fi
 fi
 
 if [[ -n "${TAILSCALE_AUTHKEY:-}" ]]; then
