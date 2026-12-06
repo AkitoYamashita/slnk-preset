@@ -31,7 +31,16 @@ case "$mode" in
 esac
 cursor=0
 count=${#items[@]}
-page_size=8
+# Read the terminal size when opening the menu; reserve space for the header,
+# footer and cursor. Fall back to LINES, then a conventional 24-line terminal.
+terminal_height=${LINES:-24}
+terminal_size=$(stty size 2>/dev/null || true)
+if [[ "$terminal_size" =~ ^([0-9]+)[[:space:]]+[0-9]+$ ]] && (( BASH_REMATCH[1] > 0 )); then
+    terminal_height=${BASH_REMATCH[1]}
+fi
+if [[ ! "$terminal_height" =~ ^[1-9][0-9]*$ ]]; then terminal_height=24; fi
+page_size=$((terminal_height - 4))
+if ((page_size < 1)); then page_size=1; fi
 rows=$(( count < page_size ? count : page_size ))
 
 cleanup() {
@@ -51,7 +60,11 @@ render() {
         if [[ $i -eq $cursor ]]; then pointer='>'; else pointer=' '; fi
         printf '\033[2K  %s [%s] %-10s - %s\n' "$pointer" "$mark" "${items[$i]}" "${descs[$i]}"
     done
-    printf '\033[2K  Page %d/%d\n' "$((cursor / page_size + 1))" "$(((count + page_size - 1) / page_size))"
+    if ((count > page_size)); then
+        printf '\033[2K  Page %d/%d\n' "$((cursor / page_size + 1))" "$(((count + page_size - 1) / page_size))"
+    else
+        printf '\033[2K  %d tools\n' "$count"
+    fi
 }
 
 render

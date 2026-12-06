@@ -5,41 +5,58 @@
 
 ## 含まれるツール
 
-### 基本セット（`default` で初期チェック済み）
+### 選択画面
 
-`task` / `task default` は全ツールの選択画面を開きます。基本セット（下表）と Docker はチェック済み、その他の追加ツールは未チェックです。
-Windows でも Docker はチェック済みで、未導入なら `winget` で Docker Desktop を導入します。既に導入済みならスキップします。
+`task` / `task default` は全ツールの選択画面を開きます。下表の「初期選択」が ON のツールはチェック済みです。
+`task extra` は `awscli`・`gcloud`・`docker`・`rustdesk` の4つだけを表示し、すべて未チェックで始まります。
+
 上下キー（または `j` / `k`）で移動、Space で切替、`a` で全選択・全解除、Enter で実行、`q` / Esc で中止します。
-一覧はページ表示で、上下移動するとページも切り替わります。非対話環境では個別の `install:<tool>` を使用してください。
+一覧はメニュー起動時の端末の高さに合わせ、収まれば全項目を一度に表示します。収まらない場合だけページ表示になり、上下移動でページが切り替わります。
+端末の高さを変えた場合はメニューを開き直してください。非対話環境では個別の `install:<tool>` を使用してください。
 
-| ツール | 導入方式 |
-| --- | --- |
-| `curl` / `wget` / `tree` | OS パッケージ管理 / `brew` / `winget` |
-| `git` / `vim` / `tmux` / `htop` / `rsync` / `make` | Ubuntu・Debian の `apt-get` / macOS の `brew`。Windows の自動導入は未対応 |
-| `rustup` | Linux・macOS の公式インストーラー。stable Rust / Cargo を minimal profile で導入。Windows の自動導入は未対応 |
-| `cargo-make` | Linux・macOS の `cargo install --locked cargo-make`（`cargo make` と `makers`）。Windows の自動導入は未対応 |
-| `makers` | GitHub Releases から取得（`slnk` + `jq`） |
-| `dasel` | `mise install-into` |
-| `micro` | `mise install-into` |
-| `herdr` | `mise install-into` |
-| `herdr-core` (`hc`) | 公式インストーラー（`releases.herdr.dev/core`、既定は公式配置先） |
-| `python` | `mise install-into`（`.python-runtime` + `python`/`python3` シムまたはリンク） |
-| `tailscale` | 公式インストーラー / `winget` / `brew` + 未ログイン時は `tailscale up`（Linux は `--ssh`） |
+### ツール・OS対応一覧
 
-### 追加セット（`extra` / 個別タスク）
+この表は**このプリセットの自動導入処理**の対応状況です。各ツール自体の対応OSや、実機での動作保証を示すものではありません。
+「未対応」は理由を表示してスキップします。既存コマンドがあれば導入を省略します（Tailscale の接続処理は後述）。
 
-`task extra` では従来どおり全項目が未チェックです。Docker は `task default` では初期チェック済みです。
+| ツール／タスク名 | 用途 | 初期選択 | Ubuntu / Debian | macOS | Windows |
+| --- | --- | :---: | --- | --- | --- |
+| `curl` | HTTP通信・ダウンロード | ON | apt | brew | winget |
+| `wget` | ファイルのダウンロード | ON | apt | brew | winget |
+| `git` | バージョン管理 | ON | apt | brew | **未対応** |
+| `vim` | テキスト編集 | ON | apt | brew | **未対応** |
+| `tmux` | 端末の分割・セッション維持 | ON | apt | brew | **未対応** |
+| `htop` | プロセスの監視 | ON | apt | brew | **未対応** |
+| `rsync` | ファイル同期 | ON | apt | brew | **未対応** |
+| `tree` | ディレクトリのツリー表示 | ON | apt | brew | OS標準の `tree.com` を確認のみ |
+| `make` | Makefileの実行 | ON | apt | brew | **未対応** |
+| `rustup` | Rust・Cargoの導入と管理 | ON | 公式インストーラー | 公式インストーラー | **未対応** |
+| `cargo-make` | `cargo make` と `makers` の導入 | ON | Cargoでビルド | Cargoでビルド | **未対応** |
+| `makers` | cargo-makeの単体実行コマンド | ON | 配布バイナリ（x86_64のみ） | 配布バイナリ（Intel / Apple Silicon） | 配布バイナリ（x64のみ） |
+| `dasel` | JSON・YAMLなどのデータ操作 | ON | mise | mise | mise |
+| `micro` | テキスト編集 | ON | mise | mise | mise |
+| `herdr` | herdr CLI | ON | mise | mise | mise |
+| `herdr-core` | herdr-core / `hc` | ON | 公式インストーラー（x86_64 / ARM64） | 公式インストーラー（Intel / Apple Silicon） | 公式インストーラー（x64のみ） |
+| `python` | Python / python3の実行環境 | ON | mise | mise | mise |
+| `tailscale` | VPN接続 | ON | 公式インストーラー | brew cask | winget |
+| `docker` | コンテナ実行環境 | ON | 公式インストーラー | Docker Desktop（brew cask） | Docker Desktop（winget） |
+| `awscli` | AWSのCLI操作 | OFF | 公式zip（x86_64 / ARM64） | brew | winget |
+| `gcloud` | Google CloudのCLI操作 | OFF | 公式アーカイブ（x86_64 / ARM64） | brew cask | winget |
+| `rustdesk` | リモートデスクトップ | OFF | **未対応** | brew cask | winget |
 
-| ツール | 導入方式 |
-| --- | --- |
-| `awscli` | Linux 公式 zip / `brew` / `winget` |
-| `gcloud` | Linux 公式アーカイブ / `brew` / `winget` |
-| `docker` | Linux `get.docker.com` / `brew --cask` / `winget` |
-| `rustdesk` | `winget` / `brew --cask`（Windows・macOS のみ） |
+- **WindowsのDockerはスキップ対象ではありません。** 未導入ならDocker Desktopを導入し、導入済みならスキップします。
+- Windowsで未対応の8ツールは、自動でWSLやビルド環境を導入しません。手動導入するか、Ubuntu / WSL側でLinux用スクリプトを使用してください。
+- `apt` は `apt-get` を使用し、管理者権限（root / sudo）が必要です。`brew` / `winget` / `mise` は事前に利用可能な環境が必要です。
+- `mise` 経由のツールは、miseと各ツールの配布対象OS・CPUに依存します。Linux ARMv6ではmiseがない場合にスキップします。
+- `makers` のLinux ARM版はスキップします。Windowsのx64以外はエラーになります。`herdr-core`・`awscli`・`gcloud` のLinux用スクリプトは対象外CPUでスキップします。
+- `tree.com` がないWindowsではエラーになります。導入元ツールの不足や、対応OSでのダウンロード・インストール失敗も原則エラーで停止します。
+- `jq`・`yq`・`task`・`mise` はこの選択画面の対象外で、先に `slnk bootstrap` で導入する前提です。
+
+### 配置先と導入条件
 
 CLI ツールの既定配置先は `~/bin` です。既に配置先または PATH 上に存在するツールはスキップします。  
 OS パッケージは OS 管理の配置先、Rust 関連は `${CARGO_HOME:-$HOME/.cargo}` を使用し、`INSTALL_DIR` の対象外です。
-`rustup` はシェル設定を変更しないため、利用時は `$HOME/.cargo/bin`（`CARGO_HOME` 指定時はその `bin`）を PATH に追加してください。
+`rustup` は stable Rust / Cargo を minimal profile で導入します。シェル設定を変更しないため、利用時は `$HOME/.cargo/bin`（`CARGO_HOME` 指定時はその `bin`）を PATH に追加してください。
 選択画面からの導入順は `rustup` → `cargo-make` → `makers` です。個別の `install:cargo-make` には利用可能な Cargo が必要です。
 Ubuntu・Debian では `cargo-make` のコンパイル用に `build-essential` も導入します。macOS は C コンパイラーなどのビルド環境が必要です。
 `makers` は従来の単体バイナリ導入として残しています。`cargo-make` が導入した `makers` が PATH にあれば重複導入しません。

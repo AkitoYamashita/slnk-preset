@@ -43,7 +43,10 @@ if ($Mode -eq 'default') {
 }
 $cursor = 0
 $count = $items.Count
-$pageSize = [Math]::Max(1, [Math]::Min(8, [Console]::WindowHeight - 4))
+# Use the height at menu startup, leaving room for the header, footer and cursor.
+$terminalHeight = [Console]::WindowHeight
+if ($terminalHeight -le 0) { $terminalHeight = 24 }
+$pageSize = [Math]::Max(1, $terminalHeight - 4)
 $rows = [Math]::Min($pageSize, $count)
 
 Write-Host 'Select tools: Up/Down or j/k: move; Space: toggle; a: all; Enter: run; q: cancel'
@@ -60,7 +63,11 @@ function Show-Menu {
         $i = $page * $pageSize + $row
         $line = ''
         if ($row -eq $rows) {
-            $line = '  Page {0}/{1}' -f ($page + 1), [Math]::Ceiling($count / $pageSize)
+            $line = if ($count -gt $pageSize) {
+                '  Page {0}/{1}' -f ($page + 1), [Math]::Ceiling($count / $pageSize)
+            } else {
+                '  {0} tools' -f $count
+            }
         } elseif ($i -lt $count) {
             $mark = if ($selected[$i]) { 'x' } else { ' ' }
             $pointer = if ($i -eq $cursor) { '>' } else { ' ' }
