@@ -4,7 +4,7 @@ dir: '{{.ROOT_DIR}}'
 
 tasks:
   default:
-    desc: 全ツールを選んで導入（標準はチェック済み、追加は未チェック）
+    desc: 全ツールを選んで導入（標準とDockerはチェック済み、その他の追加は未チェック）
     interactive: true
     cmds:
       - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_default.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}

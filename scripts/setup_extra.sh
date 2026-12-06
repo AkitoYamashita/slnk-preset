@@ -24,7 +24,7 @@ case "$mode" in
     default)
         items=(curl wget git vim tmux htop rsync tree make rustup cargo-make makers dasel micro herdr herdr-core python tailscale "${items[@]}")
         descs=("HTTP client" "Downloader" "Version control" "Editor" "Terminal multiplexer" "Process viewer" "File synchronization" "Directory tree" "Makefile runner" "Rust toolchain" "cargo make + makers" "Standalone makers" "Data converter" "Editor" "herdr" "herdr-core" "Python / python3" "Tailscale" "${descs[@]}")
-        selected=(1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0)
+        selected=(1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 1 0)
         ;;
     extra) ;;
     *) echo "Unknown menu mode: $mode" >&2; exit 2 ;;

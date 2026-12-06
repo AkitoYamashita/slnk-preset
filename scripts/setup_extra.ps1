@@ -37,6 +37,9 @@ if ($Mode -eq 'default') {
     )
     $items = @($standard) + $items
     $selected = @($standard | ForEach-Object { $true }) + $selected
+    for ($i = 0; $i -lt $items.Count; $i++) {
+        if ($items[$i].Name -eq 'docker') { $selected[$i] = $true }
+    }
 }
 $cursor = 0
 $count = $items.Count
