@@ -21,5 +21,6 @@ elif ! command -v cc >/dev/null 2>&1; then
     exit 1
 fi
 cargo install --locked --root "$cargo_home" cargo-make
-"$cargo_home/bin/cargo-make" --version
+# Cargo plugins receive the subcommand name as their first argument.
+"$cargo_home/bin/cargo-make" make --version
 printf '[OK] installed cargo-make and makers. Add %s/bin to PATH.\n' "$cargo_home"
