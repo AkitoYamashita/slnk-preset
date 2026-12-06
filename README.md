@@ -5,15 +5,27 @@
 
 ## 含まれるツール
 
+### 基本セット（`default`）
+
 | ツール | 導入方式 |
 | --- | --- |
+| `curl` / `wget` / `tree` | OS パッケージ管理 / `brew` / `winget` |
 | `makers` | GitHub Releases から取得（`slnk` + `jq`） |
 | `dasel` | `mise install-into` |
 | `micro` | `mise install-into` |
 | `herdr` | `mise install-into` |
 | `herdr-core` (`hc`) | 公式インストーラー（`releases.herdr.dev/core`、既定は公式配置先） |
 | `python` | `mise install-into`（`.python-runtime` + `python`/`python3` シムまたはリンク） |
-| `tailscale` | 公式インストーラー / `winget` / `brew` + 未ログイン時は `tailscale up` |
+| `tailscale` | 公式インストーラー / `winget` / `brew` + 未ログイン時は `tailscale up`（Linux は `--ssh`） |
+
+### 追加セット（`extra` / 個別タスク）
+
+| ツール | 導入方式 |
+| --- | --- |
+| `awscli` | Linux 公式 zip / `brew` / `winget` |
+| `gcloud` | Linux 公式アーカイブ / `brew` / `winget` |
+| `docker` | Linux `get.docker.com` / `brew --cask` / `winget` |
+| `rustdesk` | `winget` / `brew --cask`（Windows・macOS のみ） |
 
 CLI ツールの既定配置先は `~/bin` です。既に配置先または PATH 上に存在するツールはスキップします。  
 Tailscale は環境変数 `TAILSCALE_AUTHKEY` を設定して実行すると非対話ログイン（`--auth-key`）、未設定時は通常のブラウザ認証（`tailscale up`）を行います。
@@ -21,11 +33,14 @@ Tailscale は環境変数 `TAILSCALE_AUTHKEY` を設定して実行すると非�
 ## 使い方
 
 ```sh
-# 全ツールを一括導入（default タスク）
+# 基本セットを一括導入（default タスク）
 slnk preset
 
+# 追加ツールをチェックボックスで選んで導入
+slnk preset --task extra
+
 # 特定ツールだけ導入
-slnk preset --task install:tailscale
+slnk preset --task install:docker
 ```
 
 展開済みの `.preset/` 内で `task --list` を実行すると利用可能なタスク一覧を確認できます。  

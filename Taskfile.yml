@@ -4,8 +4,11 @@ dir: '{{.ROOT_DIR}}'
 
 tasks:
   default:
-    desc: プリセット内の全ツールを導入（makers・dasel・micro・herdr・herdr-core・python・tailscale）
+    desc: 基本プリセットを一括導入（curl・wget・tree・makers・dasel・micro・herdr・herdr-core・python・tailscale）
     cmds:
+      - task: install:curl
+      - task: install:wget
+      - task: install:tree
       - task: install:makers
       - task: install:dasel
       - task: install:micro
@@ -13,6 +16,39 @@ tasks:
       - task: install:herdr-core
       - task: install:python
       - task: install:tailscale
+
+  extra:
+    desc: 追加ツールをチェックボックスで選んで導入（awscli・gcloud・docker・rustdesk）
+    interactive: true
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_extra.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}
+        platforms: [windows]
+      - cmd: bash scripts/setup_extra.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
+        platforms: [linux, darwin]
+
+  install:curl:
+    desc: curl を導入（未導入の場合）
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_curl.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_curl.sh
+        platforms: [linux, darwin]
+
+  install:wget:
+    desc: wget を導入（未導入の場合）
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_wget.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_wget.sh
+        platforms: [linux, darwin]
+
+  install:tree:
+    desc: tree を導入（未導入の場合）
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_tree.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_tree.sh
+        platforms: [linux, darwin]
 
   install:makers:
     desc: makers (cargo-make) を導入
@@ -68,4 +104,36 @@ tasks:
       - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_tailscale.ps1
         platforms: [windows]
       - cmd: bash scripts/setup_tailscale.sh
+        platforms: [linux, darwin]
+
+  install:awscli:
+    desc: AWS CLI v2 を導入
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_awscli.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_awscli.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
+        platforms: [linux, darwin]
+
+  install:gcloud:
+    desc: Google Cloud CLI を導入
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_gcloud.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_gcloud.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
+        platforms: [linux, darwin]
+
+  install:docker:
+    desc: Docker / Docker Desktop を導入
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_docker.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_docker.sh
+        platforms: [linux, darwin]
+
+  install:rustdesk:
+    desc: RustDesk を導入（Windows / macOS）
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_rustdesk.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_rustdesk.sh
         platforms: [linux, darwin]
