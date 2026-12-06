@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# 個別実行: bash ./setup_herdr_core.sh "$HOME/bin"
-# 配置先・PATHに既存の herdr-core があればSKIP。
+# 個別実行: bash ./setup_herdr_core.sh
+# 配置先（既定 ~/.local/bin）・PATHに既存の herdr-core があればSKIP。
 set -euo pipefail
 
-install_dir=${1:-"$HOME/bin"}
+install_dir=${1:-"$HOME/.local/bin"}
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
 for candidate in \

@@ -11,7 +11,7 @@
 | `dasel` | `mise install-into` |
 | `micro` | `mise install-into` |
 | `herdr` | `mise install-into` |
-| `herdr-core` (`hc`) | 公式インストーラー（`releases.herdr.dev/core`） |
+| `herdr-core` (`hc`) | 公式インストーラー（`releases.herdr.dev/core`、既定は公式配置先） |
 | `python` | `mise install-into`（`.python-runtime` + `python`/`python3` シムまたはリンク） |
 | `tailscale` | 公式インストーラー / `winget` / `brew` + 未ログイン時は `tailscale up` |
 
