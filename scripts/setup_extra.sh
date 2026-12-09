@@ -12,19 +12,20 @@ if [[ ! -t 0 || ! -t 1 ]]; then
     exit 1
 fi
 
-items=(awscli gcloud docker rustdesk)
+items=(awscli gcloud terraform docker rustdesk)
 descs=(
     "AWS CLI v2"
     "Google Cloud CLI"
+    "Terraform (IaC)"
     "Docker / Docker Desktop"
     "RustDesk (Windows / macOS)"
 )
-selected=(0 0 0 0)
+selected=(0 0 0 0 0)
 case "$mode" in
     default)
         items=(curl wget git vim tmux htop rsync tree make rustup cargo-make makers dasel micro herdr herdr-core python tailscale "${items[@]}")
         descs=("HTTP client" "Downloader" "Version control" "Editor" "Terminal multiplexer" "Process viewer" "File synchronization" "Directory tree" "Makefile runner" "Rust toolchain" "cargo make + makers" "Standalone makers" "Data converter" "Editor" "herdr" "herdr-core" "Python / python3" "Tailscale" "${descs[@]}")
-        selected=(1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 1 0)
+        selected=(1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 1 0)
         ;;
     extra) ;;
     *) echo "Unknown menu mode: $mode" >&2; exit 2 ;;
@@ -125,7 +126,7 @@ export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
 for tool in "${chosen[@]}"; do
     printf '\n=== Installing %s ===\n' "$tool"
     case "$tool" in
-        makers|dasel|micro|herdr|herdr-core|python|awscli|gcloud)
+        makers|dasel|micro|herdr|herdr-core|python|awscli|gcloud|terraform)
             args=()
             if [[ -n "$install_dir" ]]; then args+=("$install_dir"); fi
             bash "$script_dir/setup_${tool//-/_}.sh" "${args[@]}"

@@ -8,12 +8,13 @@ if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) {
 }
 
 $items = @(
-    @{ Name = 'awscli';   Desc = 'AWS CLI v2' },
-    @{ Name = 'gcloud';   Desc = 'Google Cloud CLI' },
-    @{ Name = 'docker';   Desc = 'Docker Desktop' },
-    @{ Name = 'rustdesk'; Desc = 'RustDesk (Windows / macOS)' }
+    @{ Name = 'awscli';    Desc = 'AWS CLI v2' },
+    @{ Name = 'gcloud';    Desc = 'Google Cloud CLI' },
+    @{ Name = 'terraform'; Desc = 'Terraform (IaC)' },
+    @{ Name = 'docker';    Desc = 'Docker Desktop' },
+    @{ Name = 'rustdesk';  Desc = 'RustDesk (Windows / macOS)' }
 )
-$selected = @($false, $false, $false, $false)
+$selected = @($false, $false, $false, $false, $false)
 if ($Mode -eq 'default') {
     $standard = @(
         @{ Name = 'curl'; Desc = 'HTTP client' },
@@ -128,7 +129,7 @@ foreach ($tool in $chosen) {
     $stem = $tool.Replace('-', '_')
     $scriptPath = Join-Path $PSScriptRoot "setup_$stem.ps1"
     $params = @{}
-    if ($InstallDir -and $tool -in @('makers', 'dasel', 'micro', 'herdr', 'herdr-core', 'python')) {
+    if ($InstallDir -and $tool -in @('makers', 'dasel', 'micro', 'herdr', 'herdr-core', 'python', 'terraform')) {
         $params.InstallDir = $InstallDir
     }
     $global:LASTEXITCODE = 0

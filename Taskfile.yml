@@ -13,7 +13,7 @@ tasks:
         platforms: [linux, darwin]
 
   extra:
-    desc: 追加ツールをチェックボックスで選んで導入（awscli・gcloud・docker・rustdesk）
+    desc: 追加ツールをチェックボックスで選んで導入（awscli・gcloud・terraform・docker・rustdesk）
     interactive: true
     cmds:
       - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_extra.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}
@@ -115,6 +115,14 @@ tasks:
       - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_gcloud.ps1
         platforms: [windows]
       - cmd: bash scripts/setup_gcloud.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
+        platforms: [linux, darwin]
+
+  install:terraform:
+    desc: terraform を mise 経由で導入
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_terraform.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}
+        platforms: [windows]
+      - cmd: bash scripts/setup_terraform.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
         platforms: [linux, darwin]
 
   install:docker:

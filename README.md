@@ -8,7 +8,7 @@
 ### 選択画面
 
 `task` / `task default` は全ツールの選択画面を開きます。下表の「初期選択」が ON のツールはチェック済みです。
-`task extra` は `awscli`・`gcloud`・`docker`・`rustdesk` の4つだけを表示し、すべて未チェックで始まります。
+`task extra` は `awscli`・`gcloud`・`terraform`・`docker`・`rustdesk` の5つだけを表示し、すべて未チェックで始まります。
 
 上下キー（または `j` / `k`）で移動、Space で切替、`a` で全選択・全解除、Enter で実行、`q` / Esc で中止します。
 一覧はメニュー起動時の端末の高さに合わせ、収まれば全項目を一度に表示します。収まらない場合だけページ表示になり、上下移動でページが切り替わります。
@@ -42,6 +42,7 @@
 | `docker` | コンテナ実行環境 | ON | 公式インストーラー | Docker Desktop（brew cask） | Docker Desktop（winget） |
 | `awscli` | AWSのCLI操作 | OFF | 公式zip（x86_64 / ARM64） | brew | winget |
 | `gcloud` | Google CloudのCLI操作 | OFF | 公式アーカイブ（x86_64 / ARM64） | brew cask | winget |
+| `terraform` | インフラ構成管理（IaC） | OFF | mise | mise | mise |
 | `rustdesk` | リモートデスクトップ | OFF | **未対応** | brew cask | winget |
 
 - **WindowsのDockerはスキップ対象ではありません。** 未導入ならDocker Desktopを導入し、導入済みならスキップします。
