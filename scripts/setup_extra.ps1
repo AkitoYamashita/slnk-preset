@@ -202,20 +202,13 @@ for ($i = 0; $i -lt $count; $i++) {
 }
 
 $cursor = 0
-$presetRoot = Split-Path $PSScriptRoot -Parent
-$versionFile = Join-Path $presetRoot 'VERSION'
-$presetVersion = if (Test-Path -LiteralPath $versionFile -PathType Leaf) {
-    (([IO.File]::ReadAllText($versionFile)).Trim()) -replace '^v', ''
-} else { '' }
-$titleLine = if ($presetVersion) { "slnk-preset v$presetVersion ($Mode)" } else { "slnk-preset ($Mode)" }
-
 # Use the height at menu startup, leaving room for the title, controls, legend, footer and cursor.
 $terminalHeight = [Console]::WindowHeight
 if ($terminalHeight -le 0) { $terminalHeight = 24 }
 $pageSize = [Math]::Max(1, $terminalHeight - 6)
 $rows = [Math]::Min($pageSize, $count)
 
-Write-Host $titleLine
+Write-Host "slnk-preset ($Mode)"
 Write-Host 'Up/Down or j/k: move; Space: toggle; a: all; Enter: run; q: cancel'
 Write-Host 'Legend: [x] installed  [ ] not installed  [-] unsupported (before -> after)'
 

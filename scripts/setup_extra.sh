@@ -148,12 +148,6 @@ for ((i=0; i<count; i++)); do
 done
 
 cursor=0
-preset_root=$(cd -- "$script_dir/.." && pwd)
-preset_version=''
-if [[ -f "$preset_root/VERSION" ]]; then
-    preset_version=$(tr -d '[:space:]' < "$preset_root/VERSION")
-    preset_version=${preset_version#v}
-fi
 # Read the terminal size when opening the menu; reserve space for the title,
 # controls, legend, footer and cursor. Fall back to LINES, then a conventional 24-line terminal.
 terminal_height=${LINES:-24}
@@ -172,11 +166,7 @@ cleanup() {
 trap cleanup EXIT
 
 printf '\033[?25l'
-if [[ -n "$preset_version" ]]; then
-    printf 'slnk-preset v%s (%s)\n' "$preset_version" "$mode"
-else
-    printf 'slnk-preset (%s)\n' "$mode"
-fi
+printf 'slnk-preset (%s)\n' "$mode"
 echo 'Up/Down or j/k: move; Space: toggle; a: all; Enter: run; q: cancel'
 echo 'Legend: [x] installed  [ ] not installed  [-] unsupported (before -> after)'
 
