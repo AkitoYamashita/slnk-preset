@@ -2,7 +2,7 @@
 # Shared installer for the small OS packages used by this preset.
 set -euo pipefail
 pkg=${1:?Package required}
-case "$pkg" in git|vim|tmux|htop|rsync|make|build-essential) ;; *) echo 'Unsupported package' >&2; exit 2 ;; esac
+case "$pkg" in git|vim|tmux|htop|make|build-essential) ;; *) echo 'Unsupported package' >&2; exit 2 ;; esac
 
 if [[ "$pkg" != build-essential ]] && found=$(command -v "$pkg" 2>/dev/null); then
     printf '[SKIP] %s already exists: %s\n' "$pkg" "$found"

@@ -180,14 +180,6 @@ tasks:
       - cmd: bash scripts/setup_htop.sh
         platforms: [linux, darwin]
 
-  install:rsync:
-    desc: rsync を導入（Ubuntu中心、Windowsの自動導入は未対応）
-    cmds:
-      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_rsync.ps1
-        platforms: [windows]
-      - cmd: bash scripts/setup_rsync.sh
-        platforms: [linux, darwin]
-
   install:make:
     desc: make を導入（Ubuntu中心、Windowsの自動導入は未対応）
     cmds:

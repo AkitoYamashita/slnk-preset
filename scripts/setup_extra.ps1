@@ -1,5 +1,5 @@
 ﻿# 個別実行: .\setup_extra.ps1
-# チェックボックス形式で追加ツールを選択して導入する。
+# チェックボックス形式でツールを選択して導入する。
 param([string]$InstallDir, [ValidateSet('default', 'extra')][string]$Mode = 'extra')
 $ErrorActionPreference = 'Stop'
 
@@ -7,35 +7,179 @@ if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) {
     throw "Interactive terminal required. Run 'slnk preset --task install:<tool>' directly."
 }
 
+$effectiveInstallDir = if ($InstallDir) { $InstallDir } else { Join-Path $HOME '.local\bin' }
+$cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $HOME '.cargo' }
+$arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
+
+function Test-CommandOnPath([string[]]$Names, [switch]$SkipWindowsAppsPython) {
+    foreach ($name in $Names) {
+        $cmds = @(Get-Command $name -All -CommandType Application -ErrorAction SilentlyContinue)
+        foreach ($cmd in $cmds) {
+            if ($SkipWindowsAppsPython -and $cmd.Source -like '*\Microsoft\WindowsApps\python*.exe') {
+                continue
+            }
+            if ($cmd.Source -and (Test-Path -LiteralPath $cmd.Source -PathType Leaf)) {
+                return $true
+            }
+        }
+    }
+    return $false
+}
+
+function Test-AnyFile([string[]]$Paths) {
+    foreach ($path in $Paths) {
+        if ($path -and (Test-Path -LiteralPath $path -PathType Leaf)) {
+            return $true
+        }
+    }
+    return $false
+}
+
+function Get-ToolStatus([string]$Name) {
+    $onPath = $false
+    $offPath = $false
+    $supported = $true
+
+    switch ($Name) {
+        'curl'       { $onPath = Test-CommandOnPath @('curl.exe') }
+        'wget'       { $onPath = Test-CommandOnPath @('wget.exe') }
+        'git'        { $onPath = Test-CommandOnPath @('git.exe'); $supported = $false }
+        'vim'        { $onPath = Test-CommandOnPath @('vim.exe'); $supported = $false }
+        'tmux'       { $onPath = Test-CommandOnPath @('tmux.exe'); $supported = $false }
+        'htop'       { $onPath = Test-CommandOnPath @('htop.exe'); $supported = $false }
+        'tree'       {
+            $onPath = Test-CommandOnPath @('tree.com')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $env:SystemRoot 'System32\tree.com')) }
+            $supported = $false
+        }
+        'make'       { $onPath = Test-CommandOnPath @('make.exe'); $supported = $false }
+        'rustup'     {
+            $onPath = Test-CommandOnPath @('rustup.exe')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $cargoHome 'bin\rustup.exe')) }
+            $supported = $false
+        }
+        'cargo-make' {
+            $onPath = Test-CommandOnPath @('cargo-make.exe')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $cargoHome 'bin\cargo-make.exe')) }
+            $supported = $false
+        }
+        'makers'     {
+            $onPath = Test-CommandOnPath @('makers.exe')
+            if (-not $onPath) {
+                $offPath = Test-AnyFile @(
+                    (Join-Path $effectiveInstallDir 'makers.exe'),
+                    (Join-Path $cargoHome 'bin\makers.exe')
+                )
+            }
+            if ($arch -ne 'AMD64') { $supported = $false }
+        }
+        'dasel'      {
+            $onPath = Test-CommandOnPath @('dasel')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $effectiveInstallDir 'dasel.exe')) }
+        }
+        'micro'      {
+            $onPath = Test-CommandOnPath @('micro')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $effectiveInstallDir 'micro.exe')) }
+        }
+        'herdr'      {
+            $onPath = Test-CommandOnPath @('herdr')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $effectiveInstallDir 'herdr.exe')) }
+        }
+        'herdr-core' {
+            $onPath = Test-CommandOnPath @('herdr-core')
+            if (-not $onPath) {
+                $offPath = Test-AnyFile @(
+                    (Join-Path $effectiveInstallDir 'herdr-core.exe'),
+                    (Join-Path $env:LOCALAPPDATA 'Programs\herdr-core\herdr-core.exe')
+                )
+            }
+            if ($arch -ne 'AMD64') { $supported = $false }
+        }
+        'python'     {
+            $onPath = Test-CommandOnPath @('python', 'python3') -SkipWindowsAppsPython
+            if (-not $onPath) {
+                $offPath = Test-AnyFile @(
+                    (Join-Path $effectiveInstallDir 'python.exe'),
+                    (Join-Path $effectiveInstallDir 'python.cmd'),
+                    (Join-Path $effectiveInstallDir 'python3.exe'),
+                    (Join-Path $effectiveInstallDir 'python3.cmd')
+                )
+            }
+        }
+        'rclone'     {
+            $onPath = Test-CommandOnPath @('rclone')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $effectiveInstallDir 'rclone.exe')) }
+        }
+        'tailscale'  {
+            $onPath = Test-CommandOnPath @('tailscale')
+            if (-not $onPath) {
+                $offPath = Test-AnyFile @(
+                    (Join-Path $env:ProgramFiles 'Tailscale\tailscale.exe'),
+                    (Join-Path ${env:ProgramFiles(x86)} 'Tailscale\tailscale.exe')
+                )
+            }
+        }
+        'awscli'     {
+            $onPath = Test-CommandOnPath @('aws')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $env:ProgramFiles 'Amazon\AWSCLIV2\aws.exe')) }
+        }
+        'gcloud'     {
+            $onPath = Test-CommandOnPath @('gcloud')
+            if (-not $onPath) {
+                $offPath = Test-AnyFile @(
+                    (Join-Path $env:LOCALAPPDATA 'Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd'),
+                    (Join-Path ${env:ProgramFiles(x86)} 'Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd')
+                )
+            }
+        }
+        'terraform'  {
+            $onPath = Test-CommandOnPath @('terraform')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $effectiveInstallDir 'terraform.exe')) }
+        }
+        'docker'     {
+            $onPath = Test-CommandOnPath @('docker')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe')) }
+        }
+        'rustdesk'   {
+            $onPath = Test-CommandOnPath @('rustdesk')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $env:ProgramFiles 'RustDesk\rustdesk.exe')) }
+        }
+    }
+
+    if ($onPath) { return @{ State = 'installed'; OffPath = $false } }
+    if ($offPath) { return @{ State = 'installed'; OffPath = $true } }
+    if (-not $supported) { return @{ State = 'unsupported'; OffPath = $false } }
+    return @{ State = 'missing'; OffPath = $false }
+}
+
 $items = @(
     @{ Name = 'awscli';    Desc = 'AWS CLI v2' },
     @{ Name = 'gcloud';    Desc = 'Google Cloud CLI' },
     @{ Name = 'terraform'; Desc = 'Terraform (IaC)' },
     @{ Name = 'docker';    Desc = 'Docker Desktop' },
-    @{ Name = 'rustdesk';  Desc = 'RustDesk (Windows / macOS)' }
+    @{ Name = 'rustdesk';  Desc = 'RustDesk' }
 )
 $selected = @($false, $false, $false, $false, $false)
 if ($Mode -eq 'default') {
     $standard = @(
-        @{ Name = 'curl'; Desc = 'HTTP client' },
-        @{ Name = 'wget'; Desc = 'Downloader' },
-        @{ Name = 'git'; Desc = 'Windows install unsupported' },
-        @{ Name = 'vim'; Desc = 'Windows install unsupported' },
-        @{ Name = 'tmux'; Desc = 'Windows install unsupported' },
-        @{ Name = 'htop'; Desc = 'Windows install unsupported' },
-        @{ Name = 'rsync'; Desc = 'Windows install unsupported' },
-        @{ Name = 'tree'; Desc = 'Directory tree' },
-        @{ Name = 'make'; Desc = 'Windows install unsupported' },
-        @{ Name = 'rustup'; Desc = 'Windows install unsupported' },
-        @{ Name = 'cargo-make'; Desc = 'Windows install unsupported' },
-        @{ Name = 'makers'; Desc = 'Standalone makers' },
-        @{ Name = 'dasel'; Desc = 'Data converter' },
-        @{ Name = 'micro'; Desc = 'Editor' },
-        @{ Name = 'herdr'; Desc = 'herdr' },
+        @{ Name = 'curl';       Desc = 'HTTP client' },
+        @{ Name = 'wget';       Desc = 'Downloader' },
+        @{ Name = 'git';        Desc = 'Version control' },
+        @{ Name = 'vim';        Desc = 'Editor' },
+        @{ Name = 'tmux';       Desc = 'Terminal multiplexer' },
+        @{ Name = 'htop';       Desc = 'Process viewer' },
+        @{ Name = 'tree';       Desc = 'Directory tree' },
+        @{ Name = 'make';       Desc = 'Makefile runner' },
+        @{ Name = 'rustup';     Desc = 'Rust toolchain' },
+        @{ Name = 'cargo-make'; Desc = 'cargo make + makers' },
+        @{ Name = 'makers';     Desc = 'Standalone makers' },
+        @{ Name = 'dasel';      Desc = 'Data converter' },
+        @{ Name = 'micro';      Desc = 'Editor' },
+        @{ Name = 'herdr';      Desc = 'herdr' },
         @{ Name = 'herdr-core'; Desc = 'herdr-core' },
-        @{ Name = 'python'; Desc = 'Python / python3' },
-        @{ Name = 'rclone'; Desc = 'Remote file sync' },
-        @{ Name = 'tailscale'; Desc = 'Tailscale' }
+        @{ Name = 'python';     Desc = 'Python / python3' },
+        @{ Name = 'rclone';     Desc = 'Remote file sync' },
+        @{ Name = 'tailscale';  Desc = 'Tailscale' }
     )
     $items = @($standard) + $items
     $selected = @($standard | ForEach-Object { $true }) + $selected
@@ -43,15 +187,37 @@ if ($Mode -eq 'default') {
         if ($items[$i].Name -eq 'docker') { $selected[$i] = $true }
     }
 }
-$cursor = 0
+
 $count = $items.Count
-# Use the height at menu startup, leaving room for the header, footer and cursor.
+$states = @()
+for ($i = 0; $i -lt $count; $i++) {
+    $status = Get-ToolStatus $items[$i].Name
+    $states += $status.State
+    if ($status.OffPath) {
+        $items[$i].Desc = "$($items[$i].Desc) (off PATH)"
+    }
+    if ($status.State -ne 'missing') {
+        $selected[$i] = $false
+    }
+}
+
+$cursor = 0
+$presetRoot = Split-Path $PSScriptRoot -Parent
+$versionFile = Join-Path $presetRoot 'VERSION'
+$presetVersion = if (Test-Path -LiteralPath $versionFile -PathType Leaf) {
+    (([IO.File]::ReadAllText($versionFile)).Trim()) -replace '^v', ''
+} else { '' }
+$titleLine = if ($presetVersion) { "slnk-preset v$presetVersion ($Mode)" } else { "slnk-preset ($Mode)" }
+
+# Use the height at menu startup, leaving room for the title, controls, legend, footer and cursor.
 $terminalHeight = [Console]::WindowHeight
 if ($terminalHeight -le 0) { $terminalHeight = 24 }
-$pageSize = [Math]::Max(1, $terminalHeight - 4)
+$pageSize = [Math]::Max(1, $terminalHeight - 6)
 $rows = [Math]::Min($pageSize, $count)
 
-Write-Host 'Select tools: Up/Down or j/k: move; Space: toggle; a: all; Enter: run; q: cancel'
+Write-Host $titleLine
+Write-Host 'Up/Down or j/k: move; Space: toggle; a: all; Enter: run; q: cancel'
+Write-Host 'Legend: [x] installed  [ ] not installed  [-] unsupported (before -> after)'
 
 # 描画用の空行を確保して開始行を記録する。
 for ($i = 0; $i -lt ($rows + 1); $i++) { Write-Host '' }
@@ -60,20 +226,28 @@ $startTop = [Math]::Max(0, [Console]::CursorTop - $rows - 1)
 function Show-Menu {
     $page = [int][Math]::Floor($cursor / $pageSize)
     $width = [Math]::Max(1, [Console]::WindowWidth - 1)
+    $toInstall = 0
+    for ($k = 0; $k -lt $count; $k++) {
+        if ($states[$k] -eq 'missing' -and $selected[$k]) { $toInstall++ }
+    }
     for ($row = 0; $row -le $rows; $row++) {
         [Console]::SetCursorPosition(0, $startTop + $row)
         $i = $page * $pageSize + $row
         $line = ''
         if ($row -eq $rows) {
             $line = if ($count -gt $pageSize) {
-                '  Page {0}/{1}' -f ($page + 1), [Math]::Ceiling($count / $pageSize)
+                '  Page {0}/{1} ({2} to install)' -f ($page + 1), [Math]::Ceiling($count / $pageSize), $toInstall
             } else {
-                '  {0} tools' -f $count
+                '  {0} tools ({1} to install)' -f $count, $toInstall
             }
         } elseif ($i -lt $count) {
-            $mark = if ($selected[$i]) { 'x' } else { ' ' }
             $pointer = if ($i -eq $cursor) { '>' } else { ' ' }
-            $line = ('  {0} [{1}] {2,-10} - {3}' -f $pointer, $mark, $items[$i].Name, $items[$i].Desc)
+            switch ($states[$i]) {
+                'installed'   { $before = 'x'; $after = 'x' }
+                'unsupported' { $before = '-'; $after = '-' }
+                default       { $before = ' '; $after = if ($selected[$i]) { 'x' } else { ' ' } }
+            }
+            $line = ('  {0} [{1}] -> [{2}] {3,-10} - {4}' -f $pointer, $before, $after, $items[$i].Name, $items[$i].Desc)
         }
         if ($line.Length -gt $width) { $line = $line.Substring(0, $width) }
         Write-Host -NoNewline $line.PadRight($width)
@@ -94,10 +268,20 @@ try {
             'DownArrow'  { $cursor = ($cursor + 1) % $count; Show-Menu }
             'K'          { $cursor = ($cursor - 1 + $count) % $count; Show-Menu }
             'J'          { $cursor = ($cursor + 1) % $count; Show-Menu }
-            'Spacebar'   { $selected[$cursor] = -not $selected[$cursor]; Show-Menu }
+            'Spacebar'   {
+                if ($states[$cursor] -eq 'missing') {
+                    $selected[$cursor] = -not $selected[$cursor]
+                    Show-Menu
+                }
+            }
             'A'          {
-                $allOn = -not ($selected -contains $false)
-                for ($i = 0; $i -lt $count; $i++) { $selected[$i] = -not $allOn }
+                $allOn = $true
+                for ($i = 0; $i -lt $count; $i++) {
+                    if ($states[$i] -eq 'missing' -and -not $selected[$i]) { $allOn = $false; break }
+                }
+                for ($i = 0; $i -lt $count; $i++) {
+                    if ($states[$i] -eq 'missing') { $selected[$i] = -not $allOn }
+                }
                 Show-Menu
             }
             'Enter'      { break }
@@ -117,11 +301,11 @@ if ($cancelled) {
 
 $chosen = @()
 for ($i = 0; $i -lt $count; $i++) {
-    if ($selected[$i]) { $chosen += $items[$i].Name }
+    if ($states[$i] -eq 'missing' -and $selected[$i]) { $chosen += $items[$i].Name }
 }
 
 if ($chosen.Count -eq 0) {
-    Write-Host 'No tools selected.'
+    Write-Host 'No tools selected to install.'
     return
 }
 
