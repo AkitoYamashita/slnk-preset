@@ -16,5 +16,9 @@ if (-not $winget) {
     throw 'winget not found. Install RustDesk from https://rustdesk.com/'
 }
 & $winget.Source install --id RustDesk.RustDesk --exact --accept-source-agreements --accept-package-agreements
+if ($LASTEXITCODE -in @(-1978335189, -1978335135)) {
+    Write-Host '[SKIP] rustdesk already installed via winget'
+    return
+}
 if ($LASTEXITCODE -ne 0) { throw "winget install failed: $LASTEXITCODE" }
 Write-Host '[OK] installed: rustdesk'

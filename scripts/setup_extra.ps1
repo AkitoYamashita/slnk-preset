@@ -41,8 +41,14 @@ function Get-ToolStatus([string]$Name) {
     $supported = $true
 
     switch ($Name) {
-        'curl'       { $onPath = Test-CommandOnPath @('curl.exe') }
-        'wget'       { $onPath = Test-CommandOnPath @('wget.exe') }
+        'curl'       {
+            $onPath = Test-CommandOnPath @('curl.exe')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\curl.exe')) }
+        }
+        'wget'       {
+            $onPath = Test-CommandOnPath @('wget.exe')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\wget.exe')) }
+        }
         'git'        { $onPath = Test-CommandOnPath @('git.exe'); $supported = $false }
         'vim'        { $onPath = Test-CommandOnPath @('vim.exe'); $supported = $false }
         'tmux'       { $onPath = Test-CommandOnPath @('tmux.exe'); $supported = $false }
@@ -121,12 +127,18 @@ function Get-ToolStatus([string]$Name) {
         }
         'awscli'     {
             $onPath = Test-CommandOnPath @('aws')
-            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $env:ProgramFiles 'Amazon\AWSCLIV2\aws.exe')) }
+            if (-not $onPath) {
+                $offPath = Test-AnyFile @(
+                    (Join-Path $env:ProgramFiles 'Amazon\AWSCLIV2\aws.exe'),
+                    (Join-Path $env:LOCALAPPDATA 'Programs\Amazon\AWSCLIV2\aws.exe')
+                )
+            }
         }
         'gcloud'     {
             $onPath = Test-CommandOnPath @('gcloud')
             if (-not $onPath) {
                 $offPath = Test-AnyFile @(
+                    (Join-Path $HOME 'google-cloud-sdk\bin\gcloud.cmd'),
                     (Join-Path $env:LOCALAPPDATA 'Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd'),
                     (Join-Path ${env:ProgramFiles(x86)} 'Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd')
                 )

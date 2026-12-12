@@ -24,10 +24,14 @@ if (-not $tsBin) {
         throw 'winget not found. Install Tailscale from https://tailscale.com/download/windows'
     }
     & $winget.Source install --id Tailscale.Tailscale --exact --accept-source-agreements --accept-package-agreements
-    if ($LASTEXITCODE -ne 0) { throw "winget install failed: $LASTEXITCODE" }
+    if ($LASTEXITCODE -notin @(0, -1978335189, -1978335135)) { throw "winget install failed: $LASTEXITCODE" }
     $tsBin = Find-Tailscale
     if (-not $tsBin) { throw 'tailscale.exe not found after installation.' }
-    Write-Host "[OK] installed: $tsBin"
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "[OK] installed: $tsBin"
+    } else {
+        Write-Host "[SKIP] tailscale already installed: $tsBin"
+    }
 } else {
     Write-Host "[SKIP] tailscale already installed: $tsBin"
 }
