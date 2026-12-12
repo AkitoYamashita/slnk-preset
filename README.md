@@ -56,7 +56,7 @@
 
 ### 配置先と導入条件
 
-CLI ツールの既定配置先は `~/bin` です。既に配置先または PATH 上に存在するツールはスキップします。  
+CLI ツールの既定配置先は `~/.local/bin` です。既に配置先または PATH 上に存在するツールはスキップします。  
 OS パッケージは OS 管理の配置先、Rust 関連は `${CARGO_HOME:-$HOME/.cargo}` を使用し、`INSTALL_DIR` の対象外です。
 `rustup` は stable Rust / Cargo を minimal profile で導入します。シェル設定を変更しないため、利用時は `$HOME/.cargo/bin`（`CARGO_HOME` 指定時はその `bin`）を PATH に追加してください。
 選択画面からの導入順は `rustup` → `cargo-make` → `makers` です。個別の `install:cargo-make` には利用可能な Cargo が必要です。

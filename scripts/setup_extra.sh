@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 個別実行: bash ./setup_extra.sh "$HOME/bin"
+# 個別実行: bash ./setup_extra.sh "$HOME/.local/bin"
 # チェックボックス形式で追加ツールを選択して導入する。
 set -euo pipefail
 

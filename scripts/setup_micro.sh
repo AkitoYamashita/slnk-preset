@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-install_dir=${1:-"$HOME/bin"}
+install_dir=${1:-"$HOME/.local/bin"}
 mkdir -p -- "$install_dir"
 found=$(command -v "micro" || true)
 if [[ -e "$install_dir/micro" || -L "$install_dir/micro" || -n "$found" ]]; then

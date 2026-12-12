@@ -1,5 +1,5 @@
-﻿# 個別実行: .\setup_makers.ps1 -InstallDir "$HOME/bin"
-param([string]$InstallDir = "$HOME/bin")
+﻿# 個別実行: .\setup_makers.ps1 -InstallDir "$HOME/.local/bin"
+param([string]$InstallDir = "$HOME/.local/bin")
 $ErrorActionPreference = 'Stop'
 # preset/scripts/ から ../../slnk.exe、../slnk.exe、PATH の順で slnk.exe を探す。
 $presetRoot = Split-Path $PSScriptRoot -Parent

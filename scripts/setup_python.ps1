@@ -1,5 +1,5 @@
-﻿# 個別実行: .\setup_python.ps1 -InstallDir "$HOME/bin"
-param([string]$InstallDir = "$HOME/bin", [string]$MisePath)
+﻿# 個別実行: .\setup_python.ps1 -InstallDir "$HOME/.local/bin"
+param([string]$InstallDir = "$HOME/.local/bin", [string]$MisePath)
 $ErrorActionPreference = 'Stop'
 $InstallDir = [IO.Path]::GetFullPath($InstallDir)
 [IO.Directory]::CreateDirectory($InstallDir) | Out-Null

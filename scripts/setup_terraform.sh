@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-install_dir=${1:-"$HOME/bin"}
+install_dir=${1:-"$HOME/.local/bin"}
 mkdir -p -- "$install_dir"
 found=$(command -v "terraform" || true)
 if [[ -e "$install_dir/terraform" || -L "$install_dir/terraform" || -n "$found" ]]; then

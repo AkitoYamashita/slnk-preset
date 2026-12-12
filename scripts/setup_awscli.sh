@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 個別実行: bash ./setup_awscli.sh "$HOME/bin"
+# 個別実行: bash ./setup_awscli.sh "$HOME/.local/bin"
 set -euo pipefail
 
-install_dir=${1:-"$HOME/bin"}
+install_dir=${1:-"$HOME/.local/bin"}
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
 for candidate in "$install_dir/aws" "$(command -v aws || true)"; do

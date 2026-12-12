@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 個別実行: bash ./setup_python.sh "$HOME/bin"
+# 個別実行: bash ./setup_python.sh "$HOME/.local/bin"
 # 配置先・PATHに有効なpython3/pythonがあればSKIP。PATHは変更しない。
 set -euo pipefail
-install_dir=${1:-"$HOME/bin"}
+install_dir=${1:-"$HOME/.local/bin"}
 mkdir -p -- "$install_dir"
 
 is_valid_python() {

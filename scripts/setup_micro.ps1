@@ -1,8 +1,8 @@
-param([string]$InstallDir = "$HOME/bin", [string]$MisePath)
+param([string]$InstallDir = "$HOME/.local/bin", [string]$MisePath)
 $ErrorActionPreference = 'Stop'
 [IO.Directory]::CreateDirectory($InstallDir) | Out-Null
 $target = Join-Path $InstallDir 'micro.exe'
-if ((Test-Path -LiteralPath $target)) {
+if ((Test-Path -LiteralPath $target) -or (Get-Command micro -CommandType Application -ErrorAction SilentlyContinue)) {
     Write-Host '[SKIP] micro already exists'
     return
 }
