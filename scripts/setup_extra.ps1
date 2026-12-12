@@ -34,6 +34,7 @@ if ($Mode -eq 'default') {
         @{ Name = 'herdr'; Desc = 'herdr' },
         @{ Name = 'herdr-core'; Desc = 'herdr-core' },
         @{ Name = 'python'; Desc = 'Python / python3' },
+        @{ Name = 'rclone'; Desc = 'Remote file sync' },
         @{ Name = 'tailscale'; Desc = 'Tailscale' }
     )
     $items = @($standard) + $items
@@ -129,7 +130,7 @@ foreach ($tool in $chosen) {
     $stem = $tool.Replace('-', '_')
     $scriptPath = Join-Path $PSScriptRoot "setup_$stem.ps1"
     $params = @{}
-    if ($InstallDir -and $tool -in @('makers', 'dasel', 'micro', 'herdr', 'herdr-core', 'python', 'terraform')) {
+    if ($InstallDir -and $tool -in @('makers', 'dasel', 'micro', 'herdr', 'herdr-core', 'python', 'rclone', 'terraform')) {
         $params.InstallDir = $InstallDir
     }
     $global:LASTEXITCODE = 0

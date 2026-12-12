@@ -38,6 +38,7 @@
 | `herdr` | herdr CLI | ON | mise | mise | mise |
 | `herdr-core` | herdr-core / `hc` | ON | 公式インストーラー（x86_64 / ARM64） | 公式インストーラー（Intel / Apple Silicon） | 公式インストーラー（x64のみ） |
 | `python` | Python / python3の実行環境 | ON | mise | mise | mise |
+| `rclone` | リモート・クラウドファイル同期 | ON | mise | mise | mise |
 | `tailscale` | VPN接続 | ON | 公式インストーラー | brew cask | winget |
 | `docker` | コンテナ実行環境 | ON | 公式インストーラー | Docker Desktop（brew cask） | Docker Desktop（winget） |
 | `awscli` | AWSのCLI操作 | OFF | 公式zip（x86_64 / ARM64） | brew | winget |

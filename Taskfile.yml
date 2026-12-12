@@ -93,6 +93,14 @@ tasks:
       - cmd: bash scripts/setup_python.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
         platforms: [linux, darwin]
 
+  install:rclone:
+    desc: rclone を mise 経由で導入
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_rclone.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}
+        platforms: [windows]
+      - cmd: bash scripts/setup_rclone.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
+        platforms: [linux, darwin]
+
   install:tailscale:
     desc: Tailscale を導入し未ログインなら接続（tailscale up）
     cmds:

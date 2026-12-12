@@ -23,9 +23,9 @@ descs=(
 selected=(0 0 0 0 0)
 case "$mode" in
     default)
-        items=(curl wget git vim tmux htop rsync tree make rustup cargo-make makers dasel micro herdr herdr-core python tailscale "${items[@]}")
-        descs=("HTTP client" "Downloader" "Version control" "Editor" "Terminal multiplexer" "Process viewer" "File synchronization" "Directory tree" "Makefile runner" "Rust toolchain" "cargo make + makers" "Standalone makers" "Data converter" "Editor" "herdr" "herdr-core" "Python / python3" "Tailscale" "${descs[@]}")
-        selected=(1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 1 0)
+        items=(curl wget git vim tmux htop rsync tree make rustup cargo-make makers dasel micro herdr herdr-core python rclone tailscale "${items[@]}")
+        descs=("HTTP client" "Downloader" "Version control" "Editor" "Terminal multiplexer" "Process viewer" "File synchronization" "Directory tree" "Makefile runner" "Rust toolchain" "cargo make + makers" "Standalone makers" "Data converter" "Editor" "herdr" "herdr-core" "Python / python3" "Remote file sync" "Tailscale" "${descs[@]}")
+        selected=(1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 1 0)
         ;;
     extra) ;;
     *) echo "Unknown menu mode: $mode" >&2; exit 2 ;;
@@ -126,7 +126,7 @@ export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
 for tool in "${chosen[@]}"; do
     printf '\n=== Installing %s ===\n' "$tool"
     case "$tool" in
-        makers|dasel|micro|herdr|herdr-core|python|awscli|gcloud|terraform)
+        makers|dasel|micro|herdr|herdr-core|python|rclone|awscli|gcloud|terraform)
             args=()
             if [[ -n "$install_dir" ]]; then args+=("$install_dir"); fi
             bash "$script_dir/setup_${tool//-/_}.sh" "${args[@]}"
