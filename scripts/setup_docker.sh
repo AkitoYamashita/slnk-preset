@@ -8,6 +8,10 @@ if found=$(command -v docker 2>/dev/null); then
     printf '[SKIP] docker already exists: %s\n' "$found"
     exit 0
 fi
+if [[ "$(uname -s)" == Darwin && -d /Applications/Docker.app ]]; then
+    echo '[SKIP] docker already exists: /Applications/Docker.app'
+    exit 0
+fi
 
 find_slnk() {
     local candidate

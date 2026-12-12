@@ -88,7 +88,7 @@ detect_tool_status() {
             ;;
         gcloud)
             if command -v gcloud >/dev/null 2>&1; then on_path=1
-            elif [[ -x "$effective_install_dir/gcloud" || -x "$HOME/google-cloud-sdk/bin/gcloud" ]]; then off_path=1
+            elif [[ -x "$effective_install_dir/gcloud" || -x "$HOME/google-cloud-sdk/bin/gcloud" || -x /opt/homebrew/share/google-cloud-sdk/bin/gcloud || -x /usr/local/share/google-cloud-sdk/bin/gcloud ]]; then off_path=1
             fi
             if [[ "$uname_s" == Linux ]]; then
                 case "$uname_m" in x86_64|amd64|aarch64|arm64) ;; *) supported=0 ;; esac

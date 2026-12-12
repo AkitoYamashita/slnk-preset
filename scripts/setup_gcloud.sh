@@ -8,6 +8,8 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 for candidate in \
     "$install_dir/gcloud" \
     "$HOME/google-cloud-sdk/bin/gcloud" \
+    /opt/homebrew/share/google-cloud-sdk/bin/gcloud \
+    /usr/local/share/google-cloud-sdk/bin/gcloud \
     "$(command -v gcloud || true)"; do
     if [[ -n "$candidate" && -x "$candidate" ]]; then
         printf '[SKIP] gcloud already exists: %s\n' "$candidate"
