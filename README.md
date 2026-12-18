@@ -26,7 +26,7 @@
 | --- | --- | :---: | --- | --- | --- |
 | `curl` | HTTP通信・ダウンロード | ON | apt | brew | winget |
 | `wget` | ファイルのダウンロード | ON | apt | brew | winget |
-| `git` | バージョン管理 | ON | apt | brew | **未対応** |
+| `git` | バージョン管理 | ON | apt | brew | winget（Git for Windows / Git Bash） |
 | `vim` | テキスト編集 | ON | apt | brew | **未対応** |
 | `tmux` | 端末の分割・セッション維持 | ON | apt | brew | **未対応** |
 | `htop` | プロセスの監視 | ON | apt | brew | **未対応** |
@@ -49,7 +49,7 @@
 | `rustdesk` | リモートデスクトップ | OFF | **未対応** | brew cask | winget |
 
 - **WindowsのDockerはスキップ対象ではありません。** 未導入ならDocker Desktopを導入し、導入済みならスキップします。
-- Windowsで未対応の7ツールは、自動でWSLやビルド環境を導入しません。手動導入するか、Ubuntu / WSL側でLinux用スクリプトを使用してください。
+- Windowsで未対応の6ツールは、自動でWSLやビルド環境を導入しません。手動導入するか、Ubuntu / WSL側でLinux用スクリプトを使用してください。
 - `apt` は `apt-get` を使用し、管理者権限（root / sudo）が必要です。`brew` / `winget` / `mise` は事前に利用可能な環境が必要です。
 - `mise` 経由のツールは、miseと各ツールの配布対象OS・CPUに依存します。Linux ARMv6ではmiseがない場合にスキップします。
 - `makers` のLinux ARM版はスキップします。Windowsのx64以外はエラーになります。`herdr-core`・`awscli`・`gcloud` のLinux用スクリプトは対象外CPUでスキップします。

@@ -149,7 +149,7 @@ tasks:
       - cmd: bash scripts/setup_rustdesk.sh
         platforms: [linux, darwin]
   install:git:
-    desc: git を導入（Ubuntu中心、Windowsの自動導入は未対応）
+    desc: git を導入（Windows は Git for Windows / Git Bash）
     cmds:
       - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_git.ps1
         platforms: [windows]

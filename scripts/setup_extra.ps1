@@ -49,7 +49,16 @@ function Get-ToolStatus([string]$Name) {
             $onPath = Test-CommandOnPath @('wget.exe')
             if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\wget.exe')) }
         }
-        'git'        { $onPath = Test-CommandOnPath @('git.exe'); $supported = $false }
+        'git'        {
+            $onPath = Test-CommandOnPath @('git.exe')
+            if (-not $onPath) {
+                $offPath = Test-AnyFile @(
+                    (Join-Path $env:ProgramFiles 'Git\cmd\git.exe'),
+                    (Join-Path ${env:ProgramFiles(x86)} 'Git\cmd\git.exe'),
+                    (Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd\git.exe')
+                )
+            }
+        }
         'vim'        { $onPath = Test-CommandOnPath @('vim.exe'); $supported = $false }
         'tmux'       { $onPath = Test-CommandOnPath @('tmux.exe'); $supported = $false }
         'htop'       { $onPath = Test-CommandOnPath @('htop.exe'); $supported = $false }
