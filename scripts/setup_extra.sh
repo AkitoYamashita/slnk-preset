@@ -47,7 +47,7 @@ detect_tool_status() {
                 Linux/aarch64|Linux/arm64|Linux/armv6l|Linux/armv7l) supported=0 ;;
             esac
             ;;
-        dasel|micro|herdr|rclone|terraform)
+        dasel|micro|herdr|rclone|terraform|opencode)
             if command -v "$tool" >/dev/null 2>&1; then on_path=1
             elif [[ -e "$effective_install_dir/$tool" || -L "$effective_install_dir/$tool" ]]; then off_path=1
             fi
@@ -113,20 +113,21 @@ detect_tool_status() {
     fi
 }
 
-items=(awscli gcloud terraform docker rustdesk)
+items=(awscli gcloud terraform docker rustdesk opencode)
 descs=(
     "AWS CLI v2"
     "Google Cloud CLI"
     "Terraform (IaC)"
     "Docker / Docker Desktop"
     "RustDesk"
+    "AI coding agent"
 )
-selected=(0 0 0 0 0)
+selected=(0 0 0 0 0 0)
 case "$mode" in
     default)
         items=(curl wget git vim tmux htop tree make rustup cargo-make makers dasel micro herdr herdr-core python rclone tailscale "${items[@]}")
         descs=("HTTP client" "Downloader" "Version control" "Editor" "Terminal multiplexer" "Process viewer" "Directory tree" "Makefile runner" "Rust toolchain" "cargo make + makers" "Standalone makers" "Data converter" "Editor" "herdr" "herdr-core" "Python / python3" "Remote file sync" "Tailscale" "${descs[@]}")
-        selected=(1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 1 0)
+        selected=(1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 1 0 0)
         ;;
     extra) ;;
     *) echo "Unknown menu mode: $mode" >&2; exit 2 ;;
@@ -260,7 +261,7 @@ export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
 for tool in "${chosen[@]}"; do
     printf '\n=== Installing %s ===\n' "$tool"
     case "$tool" in
-        makers|dasel|micro|herdr|herdr-core|python|rclone|awscli|gcloud|terraform)
+        makers|dasel|micro|herdr|herdr-core|python|rclone|awscli|gcloud|terraform|opencode)
             args=()
             if [[ -n "$install_dir" ]]; then args+=("$install_dir"); fi
             bash "$script_dir/setup_${tool//-/_}.sh" "${args[@]}"
