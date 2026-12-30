@@ -8,7 +8,7 @@
 ### 選択画面
 
 `task` / `task default` は全ツールの選択画面を開きます。未導入かつ導入可能なツールのうち、下表の「初期選択」が ON のものはチェック済みで始まります。
-`task extra` は `awscli`・`gcloud`・`terraform`・`docker`・`rustdesk`・`opencode` の6つだけを表示し、すべて未チェックで始まります。
+`task extra` は `awscli`・`gcloud`・`terraform`・`docker`・`rustdesk`・`opencode`・`ffmpeg` の7つだけを表示し、すべて未チェックで始まります。
 
 各行は `現在 -> 実行後` の形式で表示します（`[x]` 導入済み、`[ ]` 未導入、`[-]` このOSでは自動導入未対応）。
 導入済み（`[x] -> [x]`）と未対応（`[-] -> [-]`）は切替不可で実行対象外になり、導入済みだが現在の PATH 外にあるものは説明末尾に `(off PATH)` を付記します。
@@ -48,6 +48,7 @@
 | `terraform` | インフラ構成管理（IaC） | OFF | mise | mise | mise |
 | `rustdesk` | リモートデスクトップ | OFF | **未対応** | brew cask | winget |
 | `opencode` | AIコーディングエージェントCLI | OFF | mise | mise | mise |
+| `ffmpeg` | 音声・動画の変換・結合 | OFF | apt | brew | winget |
 
 - **WindowsのDockerはスキップ対象ではありません。** 未導入ならDocker Desktopを導入し、導入済みならスキップします。
 - Windowsで未対応の6ツールは、自動でWSLやビルド環境を導入しません。手動導入するか、Ubuntu / WSL側でLinux用スクリプトを使用してください。

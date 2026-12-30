@@ -24,7 +24,7 @@ fi
 detect_tool_status() {
     local tool=$1 on_path=0 off_path=0 supported=1
     case "$tool" in
-        curl|wget|git|vim|tmux|htop|tree|make)
+        curl|wget|git|vim|tmux|htop|tree|make|ffmpeg)
             if command -v "$tool" >/dev/null 2>&1; then on_path=1; fi
             ;;
         rustup)
@@ -113,7 +113,7 @@ detect_tool_status() {
     fi
 }
 
-items=(awscli gcloud terraform docker rustdesk opencode)
+items=(awscli gcloud terraform docker rustdesk opencode ffmpeg)
 descs=(
     "AWS CLI v2"
     "Google Cloud CLI"
@@ -121,13 +121,14 @@ descs=(
     "Docker / Docker Desktop"
     "RustDesk"
     "AI coding agent"
+    "Audio/video processor"
 )
-selected=(0 0 0 0 0 0)
+selected=(0 0 0 0 0 0 0)
 case "$mode" in
     default)
         items=(curl wget git vim tmux htop tree make rustup cargo-make makers dasel micro herdr herdr-core python rclone tailscale "${items[@]}")
         descs=("HTTP client" "Downloader" "Version control" "Editor" "Terminal multiplexer" "Process viewer" "Directory tree" "Makefile runner" "Rust toolchain" "cargo make + makers" "Standalone makers" "Data converter" "Editor" "herdr" "herdr-core" "Python / python3" "Remote file sync" "Tailscale" "${descs[@]}")
-        selected=(1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 1 0 0)
+        selected=(1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 1 0 0 0)
         ;;
     extra) ;;
     *) echo "Unknown menu mode: $mode" >&2; exit 2 ;;

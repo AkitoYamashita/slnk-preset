@@ -169,6 +169,10 @@ function Get-ToolStatus([string]$Name) {
             $onPath = Test-CommandOnPath @('opencode')
             if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $effectiveInstallDir 'opencode.exe')) }
         }
+        'ffmpeg'     {
+            $onPath = Test-CommandOnPath @('ffmpeg.exe')
+            if (-not $onPath) { $offPath = Test-AnyFile @((Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\ffmpeg.exe')) }
+        }
     }
 
     if ($onPath) { return @{ State = 'installed'; OffPath = $false } }
@@ -183,9 +187,10 @@ $items = @(
     @{ Name = 'terraform'; Desc = 'Terraform (IaC)' },
     @{ Name = 'docker';    Desc = 'Docker Desktop' },
     @{ Name = 'rustdesk';  Desc = 'RustDesk' },
-    @{ Name = 'opencode';  Desc = 'AI coding agent' }
+    @{ Name = 'opencode';  Desc = 'AI coding agent' },
+    @{ Name = 'ffmpeg';    Desc = 'Audio/video processor' }
 )
-$selected = @($false, $false, $false, $false, $false, $false)
+$selected = @($false, $false, $false, $false, $false, $false, $false)
 if ($Mode -eq 'default') {
     $standard = @(
         @{ Name = 'curl';       Desc = 'HTTP client' },

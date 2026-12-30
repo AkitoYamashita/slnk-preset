@@ -13,7 +13,7 @@ tasks:
         platforms: [linux, darwin]
 
   extra:
-    desc: 追加ツールをチェックボックスで選んで導入（awscli・gcloud・terraform・docker・rustdesk・opencode）
+    desc: 追加ツールをチェックボックスで選んで導入（awscli・gcloud・terraform・docker・rustdesk・opencode・ffmpeg）
     interactive: true
     cmds:
       - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_extra.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}
@@ -155,6 +155,14 @@ tasks:
       - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_opencode.ps1 {{if .INSTALL_DIR}}-InstallDir "{{.INSTALL_DIR}}"{{end}}
         platforms: [windows]
       - cmd: bash scripts/setup_opencode.sh {{if .INSTALL_DIR}}"{{.INSTALL_DIR}}"{{end}}
+        platforms: [linux, darwin]
+
+  install:ffmpeg:
+    desc: ffmpeg を導入（未導入の場合）
+    cmds:
+      - cmd: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup_ffmpeg.ps1
+        platforms: [windows]
+      - cmd: bash scripts/setup_ffmpeg.sh
         platforms: [linux, darwin]
   install:git:
     desc: git を導入（Windows は Git for Windows / Git Bash）
